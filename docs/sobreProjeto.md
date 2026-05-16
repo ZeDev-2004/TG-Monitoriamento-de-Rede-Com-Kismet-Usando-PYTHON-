@@ -1,0 +1,7 @@
+O crescimento do uso de redes Wi-Fi em ambientes domésticos e corporativos trouxe maior conectividade, mas também ampliou os riscos relacionados à segurança digital. Muitas redes ainda operam sem monitoramento adequado, o que facilita a presença de dispositivos não autorizados, ataques e vulnerabilidades exploráveis. Diante desse cenário, este trabalho propõe o desenvolvimento de uma solução acessível para o monitoramento automatizado de redes sem fio.
+
+A proposta utiliza o Kismet como ferramenta principal para captura passiva de pacotes e identificação de dispositivos presentes na rede. Os dados coletados são acessados por meio de uma API em Python desenvolvida com Flask, utilizando bibliotecas como Requests e Flask-CORS para comunicação com o Kismet e integração com a interface web.
+
+Além da análise técnica, o sistema conta com uma interface web desenvolvida com Flask, permitindo a visualização em tempo real de estatísticas, alertas e gráficos dinâmicos construídos com Chart.js. Essa abordagem transforma dados complexos de tráfego de rede em informações visuais e compreensíveis, facilitando a identificação de comportamentos suspeitos.
+
+O projeto busca não apenas auxiliar na detecção de possíveis anomalias na rede, mas também promover a conscientização sobre segurança digital, oferecendo uma ferramenta educativa e de baixo custo que permite aos usuários compreender melhor o funcionamento e os riscos das redes Wi-Fi.

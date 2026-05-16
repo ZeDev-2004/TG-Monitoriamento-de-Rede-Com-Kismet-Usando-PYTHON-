@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KisMonitor — Registro</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 300'%3E%3Crect width='340' height='300' fill='black'/%3E%3Cpath d='M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z' fill='white' fill-rule='evenodd'/%3E%3Cpolygon points='95,260 108,260 185,95 172,95' fill='white'/%3E%3Cpolygon points='130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260' fill='white'/%3E%3Cpolygon points='207,147 280,147 280,134 207,134' fill='white'/%3E%3C/svg%3E"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #151515;
+      --border: #2a2a2a;
+      --text: #d4d4d4;
+      --muted: #666;
+      --accent: #39ff14;
+      --accent-dim: rgba(57,255,20,0.12);
+      --accent-glow: 0 0 12px rgba(57,255,20,0.5);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-dots { display: flex; gap: 10px; align-items: center; }
+
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: var(--accent-glow);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.4s; }
+    .dot:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    main {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 64px);
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 420px;
+      padding: 52px 48px 44px;
+      position: relative;
+      animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar { display: flex; justify-content: center; margin-bottom: 36px; }
+
+    .avatar svg {
+      width: 72px; height: 72px;
+      stroke: #555; stroke-width: 1.2; fill: none;
+      filter: drop-shadow(0 0 6px rgba(57,255,20,0.15));
+      transition: stroke 0.3s;
+    }
+
+    .card:hover .avatar svg { stroke: #888; }
+
+    .field {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .field:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 1px 0 var(--accent);
+    }
+
+    .field label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 76px;
+      letter-spacing: 0.05em;
+    }
+
+    .field input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      padding: 10px 0 10px 12px;
+      caret-color: var(--accent);
+    }
+
+    .field input::placeholder { color: #333; }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 32px;
+      padding: 13px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+
+    .btn-login:hover { background: rgba(57,255,20,0.2); box-shadow: var(--accent-glow); }
+    .btn-login:active { transform: scale(0.98); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 32px 0 24px;
+    }
+
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .register-text {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .register-text a {
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: text-shadow 0.2s;
+    }
+
+    .register-text a:hover { text-shadow: var(--accent-glow); }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 20px; height: 20px;
+      border-right: 1px solid var(--accent);
+      border-bottom: 1px solid var(--accent);
+      border-radius: 0 0 4px 0;
+      opacity: 0.5;
+    }
+
+    .corner-tl {
+      position: absolute;
+      top: 0; left: 0;
+      width: 20px; height: 20px;
+      border-left: 1px solid var(--accent);
+      border-top: 1px solid var(--accent);
+      border-radius: 4px 0 0 0;
+      opacity: 0.5;
+    }
+
+    @keyframes scanline {
+      0%   { top: -4px; }
+      100% { top: calc(100% + 4px); }
+    }
+
+    .card .scanline {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(57,255,20,0.08), transparent);
+      animation: scanline 4s linear infinite;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-brand">
+      <svg width="34" height="30" viewBox="0 0 340 300" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z" fill-rule="evenodd"/>
+        <polygon points="95,260 108,260 185,95 172,95"/>
+        <polygon points="130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260" fill="white"/>
+        <polygon points="207,147 280,147 280,134 207,134" fill="white"/>
+      </svg>
+      <span>KisMonitor</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#">Documentação</a></li>
+      <li><a href="#">Suporte</a></li>
+      <li><a href="#">Sobre o Projeto</a></li>
+    </ul>
+    <div class="nav-dots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="card">
+      <span class="corner-tl"></span>
+      <div class="scanline"></div>
+
+      <div class="avatar">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="32" r="18"/>
+          <path d="M18 85 Q18 62 50 62 Q82 62 82 85"/>
+          <line x1="64" y1="18" x2="74" y2="8" stroke-width="1.5"/>
+          <line x1="70" y1="13" x2="78" y2="13" stroke-width="1.5"/>
+          <line x1="74" y1="9" x2="74" y2="17" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <%- include('messages', { msg: typeof msg !== 'undefined' ? msg : null }) %>
+
+      <form action="/registro" method="POST">
+        <div class="field">
+          <label>Login:</label>
+          <input type="text" name="username" placeholder="usuário" autocomplete="username"/>
+        </div>
+
+        <div class="field">
+          <label>E-mail:</label>
+          <input type="email" name="email" placeholder="email@exemplo.com" autocomplete="email"/>
+        </div>
+
+        <div class="field">
+          <label>Senha:</label>
+          <input type="password" name="password" placeholder="••••••••" autocomplete="new-password"/>
+        </div>
+
+        <div class="field">
+          <label>Confirmar:</label>
+          <input type="password" name="confirm" placeholder="••••••••" autocomplete="new-password"/>
+        </div>
+
+        <button type="submit" class="btn-login">Registrar</button>
+      </form>
+
+      <div class="divider"></div>
+
+      <p class="register-text">
+        Já possui uma conta?<br/>
+        <a href="/">Entrar</a>
+      </p>
+    </div>
+  </main>
+
+</body>
+</html>

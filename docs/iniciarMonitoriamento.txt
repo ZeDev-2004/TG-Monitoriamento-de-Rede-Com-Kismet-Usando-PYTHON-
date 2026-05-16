@@ -1,0 +1,119 @@
+=== ATIVANDO O MODO DE MONITORAMENTO ===
+
+RESUMO RÁPIDO:
+1. Certifique-se que Kismet está rodando em 192.168.56.103:2501
+2. Inicie o servidor Node.js: npm start
+3. Faça login em http://localhost:3000
+4. Acesse o painel de suporte em http://localhost:3000/kismet/suporte
+
+═════════════════════════════════════════════════════════════
+
+ARQUIVO PYTHON (BACKUP):
+Se preferir usar o kismet_api.py em vez do servidor Node.js:
+- Arquivo: web/public/asset/python/kismet_api.py
+- Comando: python kismet_api.py
+- Acesso: http://localhost:5000/api/status, /api/wifi, etc.
+
+═════════════════════════════════════════════════════════════
+
+MÉTODO RECOMENDADO — SERVIDOR NODE.JS + PAINEL WEB:
+
+1. VERIFICAR SE KISMET ESTÁ RODANDO
+   - Kismet deve estar na máquina: 192.168.56.103:2501
+   - Credenciais padrão:
+     * Usuário: kismet
+     * Senha: kismet
+
+2. INICIAR O SERVIDOR NODE.JS
+   Na pasta raiz do projeto, execute:
+   
+   npm install  (primeira vez)
+   npm start
+   
+   Você verá:
+   ✅  Servidor rodando em http://localhost:3000
+   📡  Suporte Kismet: http://localhost:3000/kismet/suporte
+   🟢  MongoDB Atlas conectado
+
+3. FAZER LOGIN/REGISTRAR
+   - Acesse: http://localhost:3000
+   - Clique em "Registra-se" para criar uma conta
+   - Preencha os dados: email, usuário, senha
+   - Clique em "Entrar" para fazer login
+
+4. ACESSAR O PAINEL DE SUPORTE
+   - Após fazer login, você será redirecionado para o painel
+   - OU acesse diretamente: http://localhost:3000/kismet/suporte
+   
+   O painel mostrará:
+   ✓ Status do Kismet (versão, dispositivos, pacotes)
+   ✓ Redes Wi-Fi detectadas (SSID, canal, sinal)
+   ✓ Todos os dispositivos (MAC, tipo de dispositivo, sinal)
+   ✓ Gráficos de pacotes em tempo real
+   ✓ Botão "Atualizar" para buscar novos dados
+
+═════════════════════════════════════════════════════════════
+
+ENDPOINTS DA API (REQUEREM AUTENTICAÇÃO):
+
+URL Base: http://localhost:3000/kismet/
+
+GET /api/status
+- Retorna: versão, servidor, uptime, total de dispositivos, pacotes
+- JSON: {"version", "server_name", "uptime", "devices", "packets_total", "packets_rate"}
+
+GET /api/wifi
+- Retorna: redes Wi-Fi capturadas (apenas IEEE802.11)
+- JSON: [{"ssid", "bssid", "channel", "signal", "vendor", "packets", "clients", "last_seen"}, ...]
+
+GET /api/devices
+- Retorna: todos os dispositivos capturados
+- JSON: [{"mac", "phy", "type", "signal", "vendor", "packets", "last_seen"}, ...]
+
+GET /api/sources
+- Retorna: fontes de captura ativas
+- JSON: [{"name", "interface", "running", "packets"}, ...]
+
+GET /monitor
+- Renderiza: página do painel (alternativa a /suporte)
+
+GET /suporte
+- Renderiza: página do painel de suporte (recomendado)
+
+═════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+
+❌ Erro: "Não foi possível conectar ao Kismet"
+   → Verifique se Kismet está rodando em 192.168.56.103:2501
+   → Teste com: ping 192.168.56.103
+   → Verifique as credenciais em routes/routes.js
+
+❌ Erro: RedirectRequest ao acessar /kismet/api/*
+   → Você não está autenticado
+   → Faça login primeiro em http://localhost:3000
+
+❌ Painel vazio (sem redes ou dispositivos)
+   → Aguarde alguns segundos, Kismet precisa tempo para capturar
+   → Clique no botão "↻ ATUALIZAR"
+   → Verifique se a interface de captura está ativa em Kismet
+
+❌ MongoDB nãoconectado
+   → Verifique a URL do MongoDB no arquivo .env
+   → Certifique-se que tem conexão com internet
+
+═════════════════════════════════════════════════════════════
+
+CONFIGURAÇÕES AVANÇADAS:
+
+Se precisar alterar o IP/PORT do Kismet:
+
+1. Edite: routes/routes.js
+   Linhas 6-12:
+   - KISMET_HOST = "novo-ip"
+   - KISMET_PORT = nova-porta
+
+2. Edite: web/public/asset/controllers/kismetController.js
+   Mesmas variáveis no início do arquivo
+
+═════════════════════════════════════════════════════════════

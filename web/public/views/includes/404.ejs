@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KisMonitor — 404</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 300'%3E%3Crect width='340' height='300' fill='black'/%3E%3Cpath d='M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z' fill='white' fill-rule='evenodd'/%3E%3Cpolygon points='95,260 108,260 185,95 172,95' fill='white'/%3E%3Cpolygon points='130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260' fill='white'/%3E%3Cpolygon points='207,147 280,147 280,134 207,134' fill='white'/%3E%3C/svg%3E"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #151515;
+      --border: #2a2a2a;
+      --text: #d4d4d4;
+      --muted: #555;
+      --accent: #39ff14;
+      --accent-dim: rgba(57,255,20,0.10);
+      --accent-glow: 0 0 12px rgba(57,255,20,0.5);
+      --danger: #ff4444;
+      --danger-dim: rgba(255,68,68,0.10);
+      --danger-glow: 0 0 16px rgba(255,68,68,0.4);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Noise */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* Grid de fundo */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(57,255,20,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,20,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-dots { display: flex; gap: 10px; align-items: center; }
+
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: var(--danger-glow);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.3s; background: #ffaa00; box-shadow: 0 0 12px rgba(255,170,0,0.5); }
+    .dot:nth-child(3) { animation-delay: 0.6s; background: var(--muted); box-shadow: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh - 64px);
+      gap: 0;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* ── CÓDIGO 404 ── */
+    .code {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(6rem, 18vw, 11rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,68,68,0.3);
+      position: relative;
+      line-height: 1;
+      user-select: none;
+      animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* Glitch layers */
+    .code::before,
+    .code::after {
+      content: '404';
+      position: absolute;
+      inset: 0;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+
+    .code::before {
+      color: rgba(255, 68, 68, 0.6);
+      clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+      animation: glitch1 3s infinite;
+    }
+
+    .code::after {
+      color: rgba(57, 255, 20, 0.4);
+      clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%);
+      animation: glitch2 3s infinite;
+    }
+
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); }
+      92%           { transform: translate(-4px, 1px); }
+      94%           { transform: translate(4px, -1px); }
+      96%           { transform: translate(-2px, 0); }
+    }
+
+    @keyframes glitch2 {
+      0%, 88%, 100% { transform: translate(0); }
+      90%           { transform: translate(4px, 2px); }
+      93%           { transform: translate(-4px, -1px); }
+      96%           { transform: translate(2px, 1px); }
+    }
+
+    /* ── MENSAGEM ── */
+    .msg-block {
+      margin-top: 16px;
+      animation: fadeUp 0.6s 0.15s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .msg-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .msg-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      line-height: 1.7;
+    }
+
+    .msg-sub span {
+      color: var(--danger);
+    }
+
+    /* ── TERMINAL BOX ── */
+    .terminal {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 24px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: left;
+      min-width: 320px;
+      max-width: 420px;
+      position: relative;
+      animation: fadeUp 0.6s 0.25s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .terminal::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--danger), transparent);
+    }
+
+    .terminal-line { margin-bottom: 6px; }
+    .terminal-line:last-child { margin-bottom: 0; }
+
+    .t-prompt { color: var(--danger); }
+    .t-cmd    { color: #aaa; }
+    .t-out    { color: var(--muted); padding-left: 16px; }
+    .t-accent { color: var(--accent); }
+
+    /* cursor piscando */
+    .cursor {
+      display: inline-block;
+      width: 7px; height: 13px;
+      background: var(--accent);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── BOTÃO VOLTAR ── */
+    .btn-back {
+      margin-top: 36px;
+      padding: 12px 32px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      animation: fadeUp 0.6s 0.35s cubic-bezier(0.16,1,0.3,1) both;
+      display: inline-block;
+    }
+
+    .btn-back:hover {
+      background: rgba(57,255,20,0.2);
+      box-shadow: var(--accent-glow);
+    }
+
+    .btn-back:active { transform: scale(0.97); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-brand">
+      <svg width="34" height="30" viewBox="0 0 340 300" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z" fill-rule="evenodd"/>
+        <polygon points="95,260 108,260 185,95 172,95"/>
+        <polygon points="130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260" fill="white"/>
+        <polygon points="207,147 280,147 280,134 207,134" fill="white"/>
+      </svg>
+      <span>KisMonitor</span>
+    </a>
+    <div class="nav-dots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </nav>
+
+  <main>
+
+    <div class="code">404</div>
+
+    <div class="msg-block">
+      <p class="msg-title">Página não encontrada</p>
+      <p class="msg-sub">
+        O recurso <span><%= typeof path !== 'undefined' ? path : req.path %></span> não existe<br/>
+        ou foi movido para outro endereço.
+      </p>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-line">
+        <span class="t-prompt">kismonitor@server</span>
+        <span class="t-cmd"> ~ $ resolve_path</span>
+      </div>
+      <div class="terminal-line t-out">→ status: <span style="color:#ff4444">404 NOT FOUND</span></div>
+      <div class="terminal-line t-out">→ rota solicitada não mapeada</div>
+      <div class="terminal-line t-out">→ retorne ao <span class="t-accent">painel principal</span></div>
+      <div class="terminal-line" style="margin-top:8px;">
+        <span class="t-prompt">kismonitor@server</span>
+        <span class="t-cmd"> ~ $ </span>
+        <span class="cursor"></span>
+      </div>
+    </div>
+
+    <a href="/" class="btn-back">← Voltar ao início</a>
+
+  </main>
+
+</body>
+</html>

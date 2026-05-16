@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kismet Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #060a0f;
+    --panel:    #0b1117;
+    --border:   #0f3d2e;
+    --green:    #00ff88;
+    --green2:   #00c96a;
+    --cyan:     #00e5ff;
+    --red:      #ff3e5e;
+    --yellow:   #ffe033;
+    --text:     #c8fce8;
+    --muted:    #3a6650;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-ui:   'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,136,0.015) 2px,
+      rgba(0,255,136,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #060a0f 0%, #0a1a12 100%);
+  }
+
+  .logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse-ring 2s infinite;
+  }
+
+  .logo-icon::before {
+    content: '';
+    width: 10px; height: 10px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--green);
+  }
+
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,255,136,.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(0,255,136,0); }
+  }
+
+  .logo h1 {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    color: var(--green);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(0,255,136,.5);
+  }
+
+  .logo span {
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 24px; }
+
+  #connection-status {
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background .3s;
+  }
+  .dot.online  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.offline { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+
+  #last-update { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 24px 32px 0;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--green);
+  }
+
+  .stat-card:hover { border-color: var(--green2); }
+
+  .stat-label {
+    font-size: .75rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,136,.4);
+    line-height: 1;
+  }
+
+  .stat-sub { font-size: .75rem; color: var(--muted); margin-top: 6px; font-family: var(--font-mono); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    padding: 16px 32px 32px;
+  }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,255,136,.03);
+  }
+
+  .panel-title { font-family: var(--font-mono); font-size: .85rem; letter-spacing: 2px; color: var(--green); }
+  .panel-count { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); background: rgba(0,255,136,.07); padding: 3px 10px; border-radius: 2px; }
+
+  .table-wrap { overflow-y: auto; max-height: 420px; }
+  .table-wrap::-webkit-scrollbar { width: 4px; }
+  .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .78rem; }
+
+  thead th {
+    padding: 10px 16px;
+    text-align: left;
+    color: var(--muted);
+    letter-spacing: 1px;
+    font-size: .7rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: var(--panel);
+    text-transform: uppercase;
+  }
+
+  tbody tr { border-bottom: 1px solid rgba(15,61,46,.4); transition: background .15s; }
+  tbody tr:hover { background: rgba(0,255,136,.04); }
+  tbody td { padding: 10px 16px; color: var(--text); }
+
+  .ssid { color: var(--cyan); font-weight: 600; }
+  .mac  { color: var(--muted); font-size: .72rem; }
+
+  .signal-bar { display: flex; align-items: center; gap: 8px; }
+  .bar-track { width: 60px; height: 5px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 2px; transition: width .5s; }
+
+  .ch-badge { background: rgba(0,229,255,.1); color: var(--cyan); padding: 2px 8px; border-radius: 2px; font-size: .7rem; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .source-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(15,61,46,.4);
+    font-family: var(--font-mono); font-size: .78rem;
+  }
+
+  .source-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .source-name { color: var(--text); flex: 1; }
+  .source-pkts { color: var(--muted); font-size: .7rem; }
+
+  .device-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid rgba(15,61,46,.3);
+    font-family: var(--font-mono); font-size: .75rem;
+  }
+
+  .device-mac { color: var(--green2); }
+  .device-phy { color: var(--muted); font-size: .68rem; }
+  .device-sig { color: var(--yellow); }
+
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px; color: var(--muted);
+    font-family: var(--font-mono); font-size: .8rem; gap: 10px;
+  }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg { padding: 20px; color: var(--red); font-family: var(--font-mono); font-size: .78rem; text-align: center; }
+
+  .btn-refresh {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    padding: 6px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all .2s;
+  }
+
+  .btn-refresh:hover { background: rgba(0,255,136,.08); border-color: var(--green); }
+
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon"></div>
+    <div>
+      <h1>KISMET</h1>
+      <span>NETWORK SUPORTE</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="connection-status">
+      <div class="dot" id="status-dot"></div>
+      <span id="status-text">Conectando...</span>
+    </div>
+    <span id="last-update">—</span>
+    <button class="btn-refresh" onclick="fetchAll()">↻ ATUALIZAR</button>
+  </div>
+</header>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Dispositivos</div>
+    <div class="stat-value" id="s-devices">—</div>
+    <div class="stat-sub">detectados</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Redes Wi-Fi</div>
+    <div class="stat-value" id="s-wifi">—</div>
+    <div class="stat-sub">access points</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pacotes / s</div>
+    <div class="stat-value" id="s-pktrate">—</div>
+    <div class="stat-sub" id="s-pkttotal">total: —</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Uptime</div>
+    <div class="stat-value" id="s-uptime">—</div>
+    <div class="stat-sub" id="s-version">versão: —</div>
+  </div>
+</div>
+
+<div class="main-grid">
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">// REDES WI-FI DETECTADAS</span>
+      <span class="panel-count" id="wifi-count">0 redes</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SSID</th><th>BSSID</th><th>CH</th><th>SINAL</th><th>FABRICANTE</th><th>PKTS</th>
+          </tr>
+        </thead>
+        <tbody id="wifi-tbody">
+          <tr><td colspan="6"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sidebar">
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">// FONTES</span>
+      </div>
+      <div id="sources-list">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">// DISPOSITIVOS RECENTES</span>
+        <span class="panel-count" id="dev-count">0</span>
+      </div>
+      <div style="overflow-y:auto; max-height:280px;" id="devices-list">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── TODAS AS CHAMADAS USAM /kismet/api/* (prefixo correto) ──
+  const REFRESH_MS = 10000;
+
+  function fmtUptime(s) {
+    s = Math.floor(s);
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+    return h ? `${h}h${String(m).padStart(2,'0')}m` : `${m}m${String(ss).padStart(2,'0')}s`;
+  }
+
+  function signalColor(dbm) {
+    if (dbm >= -50) return '#00ff88';
+    if (dbm >= -65) return '#ffe033';
+    if (dbm >= -80) return '#ff9b33';
+    return '#ff3e5e';
+  }
+
+  function signalPct(dbm) {
+    return Math.max(0, Math.min(100, ((dbm + 100) / 70) * 100));
+  }
+
+  function setStatus(online, text) {
+    document.getElementById('status-dot').className = 'dot ' + (online ? 'online' : 'offline');
+    document.getElementById('status-text').textContent = text;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  async function fetchStatus() {
+    const r = await fetch('/kismet/api/status', { credentials: 'include' });
+    if (!r.ok) throw new Error('status ' + r.status);
+    const d = await r.json();
+    document.getElementById('s-devices').textContent  = d.devices ?? '—';
+    document.getElementById('s-pktrate').textContent  = d.packets_rate ?? '—';
+    document.getElementById('s-pkttotal').textContent = 'total: ' + (d.packets_total ?? '—');
+    document.getElementById('s-uptime').textContent   = fmtUptime(d.uptime ?? 0);
+    document.getElementById('s-version').textContent  = 'v' + (d.version ?? '?');
+  }
+
+  async function fetchWifi() {
+    const r = await fetch('/kismet/api/wifi', { credentials: 'include' });
+    if (!r.ok) throw new Error('wifi ' + r.status);
+    const nets = await r.json();
+    document.getElementById('wifi-count').textContent = nets.length + ' redes';
+    document.getElementById('s-wifi').textContent = nets.length;
+
+    const tbody = document.getElementById('wifi-tbody');
+    if (!nets.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="error-msg">Nenhuma rede detectada</div></td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = nets.map(n => {
+      const pct   = signalPct(n.signal);
+      const color = signalColor(n.signal);
+      return `
+        <tr>
+          <td class="ssid">${escHtml(n.ssid)}</td>
+          <td class="mac">${n.bssid}</td>
+          <td><span class="ch-badge">${n.channel}</span></td>
+          <td>
+            <div class="signal-bar">
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;background:${color}"></div>
+              </div>
+              <span style="color:${color};font-size:.72rem">${n.signal}dBm</span>
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:.72rem">${escHtml(n.vendor)}</td>
+          <td style="color:var(--muted)">${n.packets}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  async function fetchSources() {
+    const r = await fetch('/kismet/api/sources', { credentials: 'include' });
+    if (!r.ok) throw new Error('sources ' + r.status);
+    const srcs = await r.json();
+    const el = document.getElementById('sources-list');
+    if (!srcs.length) {
+      el.innerHTML = '<div class="error-msg">Sem fontes ativas</div>';
+      return;
+    }
+    el.innerHTML = srcs.map(s => `
+      <div class="source-item">
+        <div class="source-dot" style="background:${s.running ? 'var(--green)' : 'var(--red)'}; box-shadow:0 0 6px ${s.running ? 'var(--green)' : 'var(--red)'}"></div>
+        <div>
+          <div class="source-name">${escHtml(s.name)} <span style="color:var(--muted)">(${escHtml(s.interface)})</span></div>
+          <div class="source-pkts">${s.packets} pkts</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function fetchDevices() {
+    const r = await fetch('/kismet/api/devices', { credentials: 'include' });
+    if (!r.ok) throw new Error('devices ' + r.status);
+    const devs = await r.json();
+    document.getElementById('dev-count').textContent = devs.length;
+    const el = document.getElementById('devices-list');
+    el.innerHTML = devs.slice(0, 30).map(d => `
+      <div class="device-item">
+        <div>
+          <div class="device-mac">${d.mac}</div>
+          <div class="device-phy">${d.phy} · ${escHtml(d.vendor)}</div>
+        </div>
+        <div class="device-sig">${d.signal}dBm</div>
+      </div>
+    `).join('');
+  }
+
+  async function fetchAll() {
+    try {
+      await Promise.all([fetchStatus(), fetchWifi(), fetchSources(), fetchDevices()]);
+      setStatus(true, 'ONLINE');
+      document.getElementById('last-update').textContent =
+        'atualizado: ' + new Date().toLocaleTimeString('pt-BR');
+    } catch (e) {
+      setStatus(false, 'OFFLINE');
+      console.error(e);
+    }
+  }
+
+  fetchAll();
+  setInterval(fetchAll, REFRESH_MS);
+</script>
+</body>
+</html>

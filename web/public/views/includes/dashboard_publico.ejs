@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KisSuporte — Painel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 300'%3E%3Crect width='340' height='300' fill='black'/%3E%3Cpath d='M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z' fill='white' fill-rule='evenodd'/%3E%3Cpolygon points='95,260 108,260 185,95 172,95' fill='white'/%3E%3Cpolygon points='130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260' fill='white'/%3E%3Cpolygon points='207,147 280,147 280,134 207,134' fill='white'/%3E%3C/svg%3E"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #151515;
+      --surface2: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #d4d4d4;
+      --muted: #666;
+      --accent: #39ff14;
+      --accent-dim: rgba(57,255,20,0.12);
+      --accent-glow: 0 0 12px rgba(57,255,20,0.5);
+      --warn: #ffaa00;
+      --danger: #ff4444;
+      --info: #00aaff;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a.active { color: var(--accent); }
+
+    .nav-dots { display: flex; gap: 10px; align-items: center; }
+
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: var(--accent-glow);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.4s; }
+    .dot:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page { max-width: 1280px; margin: 0 auto; padding: 40px 32px 60px; }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .page-title { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+    .page-title span { color: var(--accent); }
+
+    .page-subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: var(--accent-glow);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover { border-color: #444; }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .stat-card.green::before  { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .stat-card.warn::before   { background: linear-gradient(90deg, transparent, var(--warn), transparent); }
+    .stat-card.info::before   { background: linear-gradient(90deg, transparent, var(--info), transparent); }
+    .stat-card.danger::before { background: linear-gradient(90deg, transparent, var(--danger), transparent); }
+
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; line-height: 1; }
+    .stat-card.green  .stat-value { color: var(--accent); }
+    .stat-card.warn   .stat-value { color: var(--warn); }
+    .stat-card.info   .stat-value { color: var(--info); }
+    .stat-card.danger .stat-value { color: var(--danger); }
+
+    .stat-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-top: 6px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px 24px 20px;
+      position: relative;
+    }
+
+    .chart-card.full { grid-column: 1 / -1; }
+
+    .chart-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 16px; height: 16px;
+      border-right: 1px solid var(--accent);
+      border-bottom: 1px solid var(--accent);
+      border-radius: 0 0 4px 0;
+      opacity: 0.3;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .chart-title { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #aaa; }
+    .chart-desc  { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+
+    .chart-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      border: 1px solid rgba(57,255,20,0.3);
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    .chart-wrap { position: relative; height: 240px; }
+    .chart-card.full .chart-wrap { height: 200px; }
+
+    .wifi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      min-height: 60px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .wifi-list-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      align-items: center;
+    }
+
+    .wifi-list-head {
+      background: rgba(57,255,20,0.08);
+      border-color: rgba(57,255,20,0.2);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .wifi-list-row:nth-child(odd):not(.wifi-list-head) {
+      background: rgba(0,0,0,0.08);
+    }
+
+    .wifi-list-row div {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wifi-list-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .wifi-filter {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .wifi-filter::placeholder {
+      color: rgba(255,255,255,0.45);
+    }
+
+    .wifi-pager {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .wifi-page-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .wifi-page-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .wifi-page-btn:not(:disabled):hover {
+      background: rgba(57,255,20,0.12);
+    }
+
+    .wifi-page-info {
+      min-width: 72px;
+      text-align: center;
+    }
+
+
+    .last-update {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 28px;
+      letter-spacing: 0.05em;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-card.full { grid-column: 1; }
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .page { padding: 24px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-brand">
+      <svg width="34" height="30" viewBox="0 0 340 300" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M170 20 L20 280 L320 280 L170 20 Z M170 62 L293 260 L47 260 L170 62 Z" fill-rule="evenodd"/>
+        <polygon points="95,260 108,260 185,95 172,95"/>
+        <polygon points="130,260 280,260 280,247 220,247 220,147 207,147 207,260 130,260" fill="white"/>
+        <polygon points="207,147 280,147 280,134 207,134" fill="white"/>
+      </svg>
+      <span>KisSuporte</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/painel" class="active">Painel</a></li>
+      <li><a href="/kismet/suporte">Suporte</a></li>
+      <li><a href="#">Documentação</a></li>
+    </ul>
+    <div class="nav-dots">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Painel de <span>Suporte</span></h1>
+        <p class="page-subtitle">Visão geral da rede em tempo real — atualização a cada 5s</p>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        AO VIVO
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-label">Redes Wi-Fi</div>
+        <div class="stat-value" id="stat-wifi">—</div>
+        <div class="stat-sub">detectadas agora</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-label">Dispositivos</div>
+        <div class="stat-value" id="stat-devices">—</div>
+        <div class="stat-sub">total na rede</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-label">Clientes</div>
+        <div class="stat-value" id="stat-clients">—</div>
+        <div class="stat-sub">associados às redes</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-label">Pacotes/s</div>
+        <div class="stat-value" id="stat-pkts">—</div>
+        <div class="stat-sub">taxa atual</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-label">Sinal Mais Fraco</div>
+        <div class="stat-value" id="stat-signal">—</div>
+        <div class="stat-sub">dBm (RSSI mínimo)</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+
+      <div class="chart-card full">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Redes detectadas (top 12)</div>
+            <div class="chart-desc">SSID / canal / sinal / pacotes, atualizado a cada 5s</div>
+          </div>
+          <span class="chart-tag">LISTA</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="wifi-list-tools">
+            <input id="wifiFilter" class="wifi-filter" type="text" placeholder="Buscar Nome da Rede Wi-Fi..." />
+            <div class="wifi-pager">
+              <button id="wifiPrev" type="button" class="wifi-page-btn" disabled>◀</button>
+              <span id="wifiPageInfo" class="wifi-page-info">0 / 0</span>
+              <button id="wifiNext" type="button" class="wifi-page-btn" disabled>▶</button>
+            </div>
+          </div>
+          <div id="wifiList" class="wifi-list">
+            <div class="wifi-list-row wifi-list-head">
+              <div>Nome da Rede Wi-Fi</div>
+              <div>Canal</div>
+              <div>Clientes</div>
+              <div>Sinal</div>
+              <div>Pacotes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card full">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Pacotes ao Longo do Tempo</div>
+            <div class="chart-desc">Quantidade de pacotes capturados por intervalo de 5 segundos</div>
+          </div>
+          <span class="chart-tag">TEMPO REAL</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartPacotes"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Redes Wi-Fi por Canal</div>
+            <div class="chart-desc">Distribuição das redes detectadas em cada canal</div>
+          </div>
+          <span class="chart-tag">WI-FI</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartCanais"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Força do Sinal (RSSI)</div>
+            <div class="chart-desc">Intensidade do sinal das redes detectadas em dBm</div>
+          </div>
+          <span class="chart-tag">RSSI</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartSinal"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Dispositivos por Tipo</div>
+            <div class="chart-desc">Classificação dos dispositivos detectados na rede</div>
+          </div>
+          <span class="chart-tag">DISPOSITIVOS</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartTipos"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Top Redes por Pacotes</div>
+            <div class="chart-desc">As redes Wi-Fi com maior volume de tráfego</div>
+          </div>
+          <span class="chart-tag">TRÁFEGO</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartTopRedes"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="last-update">Última atualização: <span id="last-time">—</span></div>
+
+  </div>
+
+  <script>
+    Chart.defaults.color = '#666';
+    Chart.defaults.borderColor = '#2a2a2a';
+    Chart.defaults.font.family = "'Share Tech Mono', monospace";
+
+    const ACCENT = '#39ff14';
+    const INFO   = '#00aaff';
+    const WARN   = '#ffaa00';
+    const DANGER = '#ff4444';
+
+    const axes = {
+      x: { grid: { color: '#1e1e1e' }, ticks: { color: '#555', font: { size: 10 } } },
+      y: { grid: { color: '#1e1e1e' }, ticks: { color: '#555', font: { size: 10 } } },
+    };
+
+    const barOpts = (color) => ({
+      backgroundColor: color === ACCENT ? 'rgba(57,255,20,0.2)'  :
+                       color === INFO   ? 'rgba(0,170,255,0.2)'  :
+                       color === WARN   ? 'rgba(255,170,0,0.2)'  : 'rgba(255,68,68,0.2)',
+      borderColor: color,
+      borderWidth: 1,
+      borderRadius: 2,
+    });
+
+    const MAX_POINTS = 20;
+    const timeLabels = ['00:00:00', '00:00:05', '00:00:10'];
+    const packetData = [0, 0, 0];
+
+    const chartPacotes = new Chart(document.getElementById('chartPacotes'), {
+      type: 'line',
+      data: {
+        labels: timeLabels,
+        datasets: [{
+          label: 'Pacotes/s',
+          data: packetData,
+          tension: 0.4,
+          borderColor: ACCENT,
+          backgroundColor: 'rgba(57,255,20,0.08)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: ACCENT,
+          pointBorderColor: '#0e0e0e',
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: axes,
+        animation: { duration: 300 },
+      }
+    });
+
+    const chartCanais = new Chart(document.getElementById('chartCanais'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: 'Redes', data: [], ...barOpts(ACCENT) }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: axes, animation: { duration: 400 } }
+    });
+
+    const chartSinal = new Chart(document.getElementById('chartSinal'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: 'RSSI (dBm)', data: [], ...barOpts(INFO) }] },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ...axes.x, min: -100, max: 0, ticks: { ...axes.x.ticks, callback: v => v + ' dBm' } },
+          y: { ...axes.y },
+        },
+        animation: { duration: 400 },
+      }
+    });
+
+    const chartTipos = new Chart(document.getElementById('chartTipos'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: 'Qtd', data: [], ...barOpts(WARN) }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: axes, animation: { duration: 400 } }
+    });
+
+    const chartTopRedes = new Chart(document.getElementById('chartTopRedes'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: 'Pacotes', data: [], ...barOpts(DANGER) }] },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: axes,
+        animation: { duration: 400 },
+      }
+    });
+
+    const WIFI_PAGE_SIZE = 12;
+    let wifiFilter = '';
+    let wifiPage = 0;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderWifiList(allWifis) {
+      const listEl = document.getElementById('wifiList');
+      const filter = wifiFilter.trim().toLowerCase();
+      const filtered = allWifis.filter(w => (w.ssid || '<oculto>').toLowerCase().includes(filter));
+      const totalPages = Math.max(1, Math.ceil(filtered.length / WIFI_PAGE_SIZE));
+      wifiPage = Math.min(wifiPage, totalPages - 1);
+
+      const startIndex = wifiPage * WIFI_PAGE_SIZE;
+      const pageItems = filtered.slice(startIndex, startIndex + WIFI_PAGE_SIZE);
+
+      const rows = pageItems.map(w => `
+        <div class="wifi-list-row">
+          <div>${escapeHtml(w.ssid || '<oculto>')}</div>
+          <div>${escapeHtml(String(w.channel || '?'))}</div>
+          <div>${escapeHtml(String(w.clients ?? '-'))} clientes</div>
+          <div>${escapeHtml(String(w.signal ?? '-'))} dBm</div>
+          <div>${escapeHtml(String(w.packets ?? 0))}</div>
+        </div>
+      `);
+
+      listEl.innerHTML = `
+        <div class="wifi-list-row wifi-list-head">
+          <div>Nome da Rede Wi-Fi</div>
+          <div>Canal</div>
+          <div>Clientes</div>
+          <div>Sinal</div>
+          <div>Pacotes</div>
+        </div>
+        ${rows.join('')}
+      `;
+
+      const pageInfo = document.getElementById('wifiPageInfo');
+      const prevBtn = document.getElementById('wifiPrev');
+      const nextBtn = document.getElementById('wifiNext');
+
+      if (pageInfo) pageInfo.textContent = `${wifiPage + 1} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = wifiPage === 0;
+      if (nextBtn) nextBtn.disabled = wifiPage + 1 >= totalPages;
+    }
+
+    function setupWifiControls() {
+      const filterInput = document.getElementById('wifiFilter');
+      const prevBtn = document.getElementById('wifiPrev');
+      const nextBtn = document.getElementById('wifiNext');
+
+      if (filterInput) {
+        filterInput.addEventListener('input', () => {
+          wifiFilter = filterInput.value;
+          wifiPage = 0;
+        });
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        if (wifiPage > 0) {
+          wifiPage -= 1;
+        }
+      });
+
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        wifiPage += 1;
+      });
+    }
+
+    // Corrige: só badge AO VIVO e pontinhos mudam de cor
+    function setOnlineStatus(isOnline) {
+      const dots = document.querySelectorAll('.nav-dots .dot');
+      const liveDot = document.querySelector('.live-dot');
+      const liveBadge = document.querySelector('.live-badge');
+      document.body.classList.toggle('offline-mode', !isOnline);
+      if (dots) dots.forEach(dot => dot.style.background = isOnline ? 'var(--accent)' : 'var(--danger)');
+      if (liveDot) liveDot.style.background = isOnline ? 'var(--accent)' : 'var(--danger)';
+      if (liveBadge) {
+        liveBadge.style.color = '';
+        liveBadge.innerHTML = `<span class="live-dot" style="background:${isOnline ? 'var(--accent)' : 'var(--danger)'}"></span> ${isOnline ? 'AO VIVO' : 'OFFLINE'}`;
+      }
+    }
+
+    // Garante que o painel começa como OFFLINE e só fica AO VIVO se conectar ao Kismet com sucesso
+    setOnlineStatus(false);
+
+    // Define fetchAll para carregar dados do Kismet e atualizar status
+    async function fetchAll() {
+      try {
+        const [statusRes, wifiRes, devicesRes] = await Promise.all([
+          fetch('/kismet/api/status', { credentials: 'include' }),
+          fetch('/kismet/api/wifi', { credentials: 'include' }),
+          fetch('/kismet/api/devices', { credentials: 'include' }),
+        ]);
+        if (!statusRes.ok || !wifiRes.ok || !devicesRes.ok) throw new Error('Servidor offline');
+        const status  = await statusRes.json();
+        const wifis   = await wifiRes.json();
+        const devices = await devicesRes.json();
+        
+        // Atualiza stats
+        document.getElementById('stat-wifi').textContent    = wifis.length ?? '—';
+        document.getElementById('stat-devices').textContent = status.devices ?? '—';
+        const totalClients = wifis.reduce((sum, w) => sum + (Number(w.clients) || 0), 0);
+        document.getElementById('stat-clients').textContent = totalClients;
+        document.getElementById('stat-pkts').textContent    = status.packets_rate ?? '—';
+        const signals = wifis.map(w => w.signal).filter(s => s > -200);
+        const minSig  = signals.length ? Math.min(...signals) : null;
+        document.getElementById('stat-signal').textContent = minSig !== null ? minSig + ' dBm' : '—';
+        
+        // Atualiza lista Wi-Fi e gráficos
+        renderWifiList(wifis);
+        updateCharts(wifis, devices, status);
+        
+        // Atualiza timestamp
+        document.getElementById('last-time').textContent = new Date().toLocaleTimeString('pt-BR');
+        setOnlineStatus(true);
+      } catch (err) {
+        console.error('[fetchAll]', err);
+        setOnlineStatus(false);
+      }
+    }
+
+    // Funções auxiliares para atualizar gráficos
+    function updateCharts(wifis, devices, status) {
+      // Atualiza gráfico de pacotes
+      const now = new Date();
+      chartPacotes.data.labels.push(now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      chartPacotes.data.datasets[0].data.push(status.packets_rate || 0);
+      if (chartPacotes.data.labels.length > MAX_POINTS) {
+        chartPacotes.data.labels.shift();
+        chartPacotes.data.datasets[0].data.shift();
+      }
+      chartPacotes.update();
+
+      // Atualiza gráfico por canal
+      const canalCounts = {};
+      wifis.forEach(w => {
+        const ch = w.channel || '?';
+        canalCounts[ch] = (canalCounts[ch] || 0) + 1;
+      });
+      chartCanais.data.labels = Object.keys(canalCounts).sort((a,b)=>a-b);
+      chartCanais.data.datasets[0].data = chartCanais.data.labels.map(ch => canalCounts[ch]);
+      chartCanais.update();
+
+      // Atualiza gráfico de RSSI
+      const signals = wifis.sort((a,b)=>(a.signal||0)-(b.signal||0)).slice(0,15);
+      chartSinal.data.labels = signals.map(w => (w.ssid||'<oculto>').substring(0,15));
+      chartSinal.data.datasets[0].data = signals.map(w => w.signal || 0);
+      chartSinal.update();
+
+      // Atualiza gráfico de tipos
+      const typeCounts = {};
+      devices.forEach(d => {
+        const phy = d.phy || '?';
+        typeCounts[phy] = (typeCounts[phy] || 0) + 1;
+      });
+      chartTipos.data.labels = Object.keys(typeCounts);
+      chartTipos.data.datasets[0].data = chartTipos.data.labels.map(t => typeCounts[t]);
+      chartTipos.update();
+
+      // Atualiza gráfico top redes
+      const topNets = wifis.sort((a,b)=>(b.packets||0)-(a.packets||0)).slice(0,10);
+      chartTopRedes.data.labels = topNets.map(w => (w.ssid||'<oculto>').substring(0,20));
+      chartTopRedes.data.datasets[0].data = topNets.map(w => w.packets || 0);
+      chartTopRedes.update();
+    }
+
+    // ── INICIA ATUALIZAÇÃO ──
+    setupWifiControls();
+    fetchAll();
+    setInterval(fetchAll, 5000);
+  </script>
+
+</body>
+</html>
